@@ -1,0 +1,46 @@
+include ':app'
+
+def localPropertiesFile = new File(rootDir, 'local.properties')
+def properties = new Properties()
+
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.withInputStream { stream ->
+        properties.load(stream)
+    }
+}
+
+// Apply Flutter gradle when available
+def flutterRoot = rootProject.projectDir.parentFile.getAbsoluteFile()
+def flutterGradle = new File(flutterRoot, 'packages/flutter_tools/gradle/flutter.gradle')
+
+if (!flutterGradle.exists()) {
+    def flutterSdk = properties.getProperty('flutter.sdk')
+    if (flutterSdk) {
+        flutterGradle = new File(flutterSdk, 'packages/flutter_tools/gradle/flutter.gradle')
+    }
+}
+
+if (!flutterGradle.exists()) {
+    def env = System.getenv('FLUTTER_ROOT')
+    if (env) {
+        flutterGradle = new File(env, 'packages/flutter_tools/gradle/flutter.gradle')
+    }
+}
+
+if (!flutterGradle.exists()) {
+    def env = System.getenv('FLUTTER_HOME')
+    if (env) {
+        flutterGradle = new File(env, 'packages/flutter_tools/gradle/flutter.gradle')
+    }
+}
+
+if (!flutterGradle.exists()) {
+    def home = System.getenv('HOME')
+    if (home) {
+        flutterGradle = new File(home, 'flutter/packages/flutter_tools/gradle/flutter.gradle')
+    }
+}
+
+if (flutterGradle.exists()) {
+    apply from: flutterGradle
+}

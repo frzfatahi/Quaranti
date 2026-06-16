@@ -1,0 +1,79 @@
+def localProperties = new Properties()
+def localPropertiesFile = rootProject.file('local.properties')
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.withInputStream { stream ->
+        localProperties.load(stream)
+    }
+}
+
+apply plugin: 'com.android.application'
+apply plugin: 'kotlin-android'
+
+// Try to apply flutter.gradle for Flutter-specific configurations
+def flutterRoot = rootProject.projectDir.parentFile.getAbsoluteFile()
+def flutterGradle = new File(flutterRoot, 'packages/flutter_tools/gradle/flutter.gradle')
+
+if (!flutterGradle.exists()) {
+    String[] candidates = [
+        System.getenv('FLUTTER_ROOT'),
+        System.getenv('FLUTTER_HOME'),
+        System.getenv('HOME') ? "${System.getenv('HOME')}/flutter" : null
+    ]
+    
+    for (String candidate : candidates) {
+        if (candidate) {
+            def f = new File(candidate, 'packages/flutter_tools/gradle/flutter.gradle')
+            if (f.exists()) {
+                flutterGradle = f
+                break
+            }
+        }
+    }
+}
+
+if (flutterGradle.exists()) {
+    apply from: flutterGradle
+}
+
+android {
+    namespace "com.quarantine.pest_detector"
+    compileSdkVersion 33
+    ndkVersion "25.1.8937393"
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    kotlinOptions {
+        jvmTarget = '1.8'
+    }
+
+    sourceSets {
+        main.java.srcDirs += 'src/main/kotlin'
+    }
+
+    defaultConfig {
+        applicationId "com.quarantine.pest_detector"
+        minSdkVersion 21
+        targetSdkVersion 33
+        versionCode 1
+        versionName "1.0"
+    }
+
+    buildTypes {
+        release {
+            signingConfig signingConfigs.debug
+        }
+    }
+}
+
+flutter {
+    source '../..'
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.5.1'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    implementation 'com.google.android.material:material:1.5.0'
+}

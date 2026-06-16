@@ -1,0 +1,57 @@
+buildscript {
+    ext.kotlin_version = '1.7.10'
+    repositories {
+        google()
+        mavenCentral()
+    }
+
+    dependencies {
+        classpath 'com.android.tools.build:gradle:7.3.0'
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
+    }
+}
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.buildDir = '../build'
+subprojects {
+    project.buildDir = "${rootProject.buildDir}/${project.name}"
+    project.evaluationDependsOn(':app')
+}
+
+task clean(type: Delete) {
+    delete rootProject.buildDir
+}
+
+// Load flutter.gradle from multiple locations
+def flutterRoot = rootProject.projectDir.parentFile.getAbsoluteFile()
+def flutterGradle = new File(flutterRoot, 'packages/flutter_tools/gradle/flutter.gradle')
+
+if (!flutterGradle.exists()) {
+    String[] candidates = [
+        System.getenv('FLUTTER_ROOT'),
+        System.getenv('FLUTTER_HOME'),
+        System.getenv('HOME') ? "${System.getenv('HOME')}/flutter" : null
+    ]
+    
+    for (String candidate : candidates) {
+        if (candidate) {
+            def f = new File(candidate, 'packages/flutter_tools/gradle/flutter.gradle')
+            if (f.exists()) {
+                flutterGradle = f
+                break
+            }
+        }
+    }
+}
+
+if (flutterGradle.exists()) {
+    apply from: flutterGradle
+} else {
+    println("Warning: flutter.gradle not found - Flutter features may be limited")
+}

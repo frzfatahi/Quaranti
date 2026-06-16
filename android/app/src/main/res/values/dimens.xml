@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="text_size_body1">14sp</dimen>
+    <dimen name="text_size_headline">32sp</dimen>
+</resources>

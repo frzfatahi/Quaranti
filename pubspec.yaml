@@ -1,0 +1,25 @@
+name: quarantine_pest_detector
+description: اپ فلاتر برای تشخیص آفات قرنطینه با مدل TFLite و نمایش 3 تشخیص برتر.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=2.18.0 <3.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  image_picker: ^0.8.7+5
+  tflite_flutter: ^0.9.1
+  permission_handler: ^10.4.0
+  image: ^4.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^2.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/model/best_saved_model.tflite

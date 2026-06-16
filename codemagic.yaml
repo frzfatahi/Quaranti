@@ -1,0 +1,20 @@
+workflows:
+  flutter-android:
+    name: Build Android APK
+    instance_type: mac_mini
+    environment:
+      flutter: stable
+      android_sdk: default
+      java: default
+    triggering:
+      events:
+        - push
+    scripts:
+      - name: Get dependencies
+        script: |
+          flutter pub get
+      - name: Build APK
+        script: |
+          flutter build apk --release
+    artifacts:
+      - build/app/outputs/flutter-apk/app-release.apk
